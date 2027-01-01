@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Nota Neon</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 15px; }
+    input { width: 70%; padding: 10px; font-size: 16px; }
+    button { padding: 10px 15px; font-size: 16px; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin-top: 20px; }
+    li { background: #f4f4f4; padding: 10px; margin-bottom: 8px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Rekod Nota (Neon Database)</h2>
+  <input type="text" id="inputNota" placeholder="Tulis nota baru...">
+  <button onclick="simpanNota()">Simpan</button>
+  <ul id="senaraiNota"></ul>
+
+  <script>
+    async function muatNota() {
+      const res = await fetch('/api/nota');
+      const data = await res.json();
+      document.getElementById('senaraiNota').innerHTML = data
+        .map(item => `<li>${item.teks}</li>`)
+        .join('');
+    }
+
+    async function simpanNota() {
+      const input = document.getElementById('inputNota');
+      if (!input.value.trim()) return;
+      
+      await fetch('/api/nota', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ teks: input.value })
+      });
+      
+      input.value = '';
+      muatNota();
+    }
+
+    muatNota();
+  </script>
+</body>
+</html>
